@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مهاجمان AMR – غلبه بر مقاومت ضدمیکروبی</title>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --panel: #141a2e;
+    --accent: #3ddc97;
+    --danger: #ff4d6d;
+    --warn: #ffb703;
+    --card-bg: #1e2740;
+    --text: #e6edf3;
+    --muted: #8b9bb4;
+    font-size: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: radial-gradient(ellipse at 50% 0%, #16203a 0%, var(--bg) 70%);
+    color: var(--text);
+    font-family: 'Segoe UI', Tahoma, system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 12px;
+  }
+  #game-wrap {
+    width: 100%;
+    max-width: 900px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* ── TOP HUD ── */
+  #hud {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    background: var(--panel);
+    border: 1px solid #2a3450;
+    border-radius: 12px;
+    padding: 10px 16px;
+    flex-wrap: wrap;
+  }
+  .hud-item { display: flex; flex-direction: column; gap: 2px; }
+  .hud-label { font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .hud-value { font-weight: 700; font-size: 1.1rem; }
+  #resistance-wrap {
+    flex: 1 1 180px;
+    min-width: 140px;
+  }
+  #resistance-bar-bg {
+    height: 14px;
+    background: #0b1020;
+    border-radius: 7px;
+    overflow: hidden;
+    border: 1px solid #2a3450;
+  }
+  #resistance-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #3ddc97, #ffb703, #ff4d6d);
+    transition: width .25s ease;
+  }
+  #resistance-text { font-size: .75rem; color: var(--muted); margin-top: 2px; }
+
+  /* ── CANVAS ── */
+  #canvas-container {
+    position: relative;
+    background: #060912;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid #2a3450;
+  }
+  canvas { display: block; width: 100%; height: auto; }
+
+  /* ── OVERLAYS ── */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(6, 9, 18, .92);
+    backdrop-filter: blur(4px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 24px;
+    z-index: 10;
+    transition: opacity .3s;
+  }
+  .overlay.hidden { opacity: 0; pointer-events: none; }
+  .overlay h1 { font-size: clamp(1.6rem, 5vw, 2.6rem); margin-bottom: 8px; }
+  .overlay h1 span { color: var(--accent); }
+  .overlay p { max-width: 560px; color: var(--muted); line-height: 1.7; margin-bottom: 18px; font-size: .95rem; }
+  .btn {
+    background: var(--accent);
+    color: #06110c;
+    border: none;
+    padding: 12px 32px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: transform .12s, box-shadow .12s;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(61,220,151,.35); }
+  .btn.secondary { background: var(--panel); color: var(--text); border: 1px solid #2a3450; }
+
+  /* ── CARD HAND ── */
+  #hand {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    padding: 4px 0;
+  }
+  .card {
+    width: 150px;
+    background: var(--card-bg);
+    border: 2px solid #2a3450;
+    border-radius: 12px;
+    padding: 10px;
+    cursor: pointer;
+    user-select: none;
+    transition: transform .12s, border-color .12s, box-shadow .12s;
+    position: relative;
+    overflow: hidden;
+  }
+  .card:hover:not(.disabled) {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    box-shadow: 0 8px 20px rgba(0,0,0,.4);
+  }
+  .card.disabled {
+    opacity: .35;
+    cursor: not-allowed;
+    filter: grayscale(.6);
+  }
+  .card .card-name { font-weight: 800; font-size: .95rem; margin-bottom: 2px; }
+  .card .card-type { font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+  .card .card-stats { font-size: .75rem; color: var(--muted); line-height: 1.5; }
+  .card .card-cost {
+    position: absolute;
+    top: 8px; left: 8px;
+    font-size: .65rem;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: #0b1020;
+  }
+  .card[data-type="narrow"] { border-right: 5px solid #3ddc97; }
+  .card[data-type="broad"] { border-right: 5px solid #ffb703; }
+  .card[data-type="reserve"] { border-right: 5px solid #ff4d6d; }
+  .card[data-type="stewardship"] { border-right: 5px solid #4cc9f0; }
+
+  /* ── TOAST ── */
+  #toast {
+    position: absolute;
+    bottom: 14px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #1e2740;
+    border: 1px solid #2a3450;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: .85rem;
+    max-width: 90%;
+    text-align: center;
+    opacity: 0;
+    transition: opacity .25s, transform .25s;
+    pointer-events: none;
+    z-index: 5;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* ── LEARN MODAL ── */
+  #modal {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.7);
+    display: flex; justify-content: center; align-items: center;
+    z-index: 50;
+    padding: 20px;
+  }
+  #modal.hidden { display: none; }
+  #modal-content {
+    background: var(--panel);
+    border: 1px solid #2a3450;
+    border-radius: 14px;
+    padding: 24px;
+    max-width: 520px;
+    max-height: 80vh;
+    overflow-y: auto;
+    line-height: 1.75;
+  }
+  #modal-content h2 { margin-bottom: 12px; color: var(--accent); }
+  #modal-content ul { margin: 10px 20px 16px 0; }
+  #modal-content li { margin-bottom: 8px; font-size: .9rem; }
+  #modal-content .btn { margin-top: 8px; }
+
+  /* ── LESSON MODAL (big, pausing pop-ups) ── */
+  #lesson-modal {
+    position: fixed; inset: 0;
+    background: rgba(3, 6, 14, .88);
+    backdrop-filter: blur(7px);
+    display: flex; justify-content: center; align-items: center;
+    z-index: 60;
+    padding: 20px;
+  }
+  #lesson-modal.hidden { display: none; }
+  #lesson-card {
+    background: linear-gradient(180deg, #1a2440, #121829);
+    border: 2px solid var(--lesson-accent, var(--accent));
+    border-radius: 18px;
+    padding: 32px 34px;
+    max-width: 620px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 24px 70px rgba(0,0,0,.65), 0 0 60px rgba(0,0,0,.35);
+    animation: lessonPop .25s ease-out;
+  }
+  @keyframes lessonPop {
+    from { transform: scale(.9); opacity: 0; }
+    to   { transform: scale(1);  opacity: 1; }
+  }
+  #lesson-icon { font-size: 3rem; line-height: 1; margin-bottom: 12px; }
+  #lesson-title {
+    font-size: clamp(1.3rem, 3.6vw, 1.85rem);
+    margin-bottom: 14px;
+    color: var(--lesson-accent, var(--accent));
+    letter-spacing: .01em;
+  }
+  #lesson-text {
+    font-size: 1.1rem;
+    line-height: 1.85;
+    color: var(--text);
+    margin-bottom: 26px;
+    text-align: start;
+  }
+  #lesson-text strong { color: var(--warn); font-weight: 800; }
+  #lesson-text em { color: #fff; }
+  #lesson-btn { padding: 14px 40px; font-size: 1.05rem; }
+
+  @media (max-width: 600px) {
+    .card { width: 120px; padding: 8px; }
+    .card .card-name { font-size: .8rem; }
+    #hud { gap: 10px; padding: 8px 12px; }
+    #lesson-card { padding: 24px 20px; }
+    #lesson-text { font-size: 1rem; }
+  }
+</style>
+</head>
+<body>
+<div id="game-wrap">
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-item">
+      <span class="hud-label">امتیاز</span>
+      <span class="hud-value" id="score">0</span>
+    </div>
+    <div class="hud-item">
+      <span class="hud-label">موج</span>
+      <span class="hud-value" id="wave">1</span>
+    </div>
+    <div id="resistance-wrap">
+      <div style="display:flex; justify-content:space-between;">
+        <span class="hud-label">نوار مقاومت</span>
+        <span class="hud-label" id="resistance-pct">0%</span>
+      </div>
+      <div id="resistance-bar-bg"><div id="resistance-bar"></div></div>
+      <div id="resistance-text">این را پایین نگه دارید — هر آنتی‌بیوتیک غیرضروری به مقاومت دامن می‌زند.</div>
+    </div>
+    <button class="btn secondary" id="learn-btn" style="padding:8px 14px; font-size:.8rem;">آموزش AMR</button>
+  </div>
+
+  <!-- CANVAS -->
+  <div id="canvas-container">
+    <canvas id="game-canvas" width="900" height="520"></canvas>
+    <div id="toast"></div>
+
+    <!-- Start overlay -->
+    <div class="overlay" id="start-overlay">
+      <h1>مهاجمان <span>AMR</span></h1>
+      <p>
+        باکتری‌ها در حال پیش‌روی هستند. شما مجموعه‌ای از کارت‌های آنتی‌بیوتیک در دست دارید — اما هر کارتی که بازی می‌کنید،
+        <strong>نوار مقاومت</strong> را بالا می‌برد. تا می‌توانید از داروهای طیف باریک استفاده کنید،
+        در برابر تهدیدهای ویروسی از آنتی‌بیوتیک پرهیز کنید و مقاومت را زیر ۱۰۰٪ نگه دارید تا بیمار را نجات دهید
+        و این داروها را برای آینده حفظ کنید.
+      </p>
+      <button class="btn" id="start-btn">شروع بازی</button>
+    </div>
+
+    <!-- Game over overlay -->
+    <div class="overlay hidden" id="gameover-overlay">
+      <h1 id="gameover-title">بحران مقاومت</h1>
+      <p id="gameover-msg"></p>
+      <button class="btn" id="restart-btn">بازی دوباره</button>
+    </div>
+  </div>
+
+  <!-- CARD HAND -->
+  <div id="hand"></div>
+</div>
+
+<!-- LEARN MODAL -->
+<div id="modal" class="hidden">
+  <div id="modal-content">
+    <h2>مقاومت ضدمیکروبی چیست؟</h2>
+    <p>مقاومت ضدمیکروبی (AMR) زمانی رخ می‌دهد که میکروب‌هایی مانند باکتری‌ها و قارچ‌ها توانایی مقابله با داروهایی را که برای کشتن آن‌ها طراحی شده‌اند، پیدا می‌کنند. مقاومت با استفاده بیش از حد و نادرست از آنتی‌بیوتیک‌ها تسریع می‌شود.</p>
+    <ul>
+      <li><strong>آنتی‌بیوتیک‌های طیف باریک</strong> باکتری‌های خاصی را هدف قرار می‌دهند. زمانی که پاتوژن مشخص است، ترجیح داده می‌شوند، زیرا آسیب جانبی کمتری به باکتری‌های مفید وارد می‌کنند و فشار انتخابی کمتری اعمال می‌کنند.</li>
+      <li><strong>آنتی‌بیوتیک‌های طیف گسترده</strong> انواع زیادی از باکتری‌ها را از بین می‌برند. در عفونت‌های جدی ضروری هستند اما باید با احتیاط استفاده شوند — استفاده غیرضروری از طیف گسترده یکی از محرک‌های اصلی مقاومت است.</li>
+      <li><strong>ویروس‌ها</strong> (مانند سرماخوردگی و آنفولانزا) با آنتی‌بیوتیک درمان نمی‌شوند. مصرف آنتی‌بیوتیک برای یک بیماری ویروسی هیچ سودی ندارد و مقاومت را تقویت می‌کند.</li>
+      <li><strong>مدیریت مصرف</strong> یعنی استفاده از آنتی‌بیوتیک‌ها فقط در صورت نیاز، انتخاب داروی مناسب، دوز و مدت زمان مناسب، و پیشگیری از عفونت‌ها از طریق بهداشت دست و واکسیناسیون.</li>
+    </ul>
+    <p style="font-size:.85rem; color:var(--muted);">منابع: WHO، CDC، NCBI Bookshelf.</p>
+    <button class="btn" id="close-modal">متوجه شدم</button>
+  </div>
+</div>
+
+<!-- LESSON MODAL (big, pausing pop-ups) -->
+<div id="lesson-modal" class="hidden">
+  <div id="lesson-card">
+    <div id="lesson-icon">🦠</div>
+    <h2 id="lesson-title">تهدید جدید</h2>
+    <p id="lesson-text"></p>
+    <button class="btn" id="lesson-btn">متوجه شدم — ادامه</button>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+//  GAME STATE
+// ─────────────────────────────────────────────
+const canvas = document.getElementById('game-canvas');
+const ctx = canvas.getContext('2d');
+const W = canvas.width, H = canvas.height;
+
+const state = {
+  running: false,
+  paused: false,
+  score: 0,
+  wave: 1,
+  resistance: 0,          // 0–100
+  bacteria: [],
+  particles: [],
+  spawnTimer: 0,
+  spawnInterval: 3000,    // ms
+  waveTimer: 0,
+  waveDuration: 24000,    // ms
+  gameOver: false,
+  hand: [],
+  selectedCardIndex: null,
+  lastTime: 0,
+  toastTimeout: null,
+};
+
+// ─────────────────────────────────────────────
+//  CARD DEFINITIONS
+// ─────────────────────────────────────────────
+const CARD_LIBRARY = {
+  penicillin: {
+    name: 'پنی‌سیلین',
+    type: 'narrow',
+    typeLabel: 'طیف باریک',
+    power: 2,
+    cost: 4,
+    color: '#3ddc97',
+    desc: 'طیف باریک. عالی در برابر باکتری‌های گرم‌مثبت حساس. هزینه مقاومت پایین.',
+  },
+  amoxicillin: {
+    name: 'آموکسی‌سیلین',
+    type: 'narrow',
+    typeLabel: 'طیف باریک',
+    power: 2,
+    cost: 6,
+    color: '#3ddc97',
+    desc: 'طیف باریک تا متوسط. مناسب برای عفونت‌های شایع تنفسی و گوش.',
+  },
+  ceftriaxone: {
+    name: 'سفتریاکسون',
+    type: 'broad',
+    typeLabel: 'طیف گسترده',
+    power: 3,
+    cost: 14,
+    color: '#ffb703',
+    desc: 'طیف گسترده. قوی اما مقاومت را به‌طور قابل توجهی افزایش می‌دهد. برای عفونت‌های جدی نگه دارید.',
+  },
+  meropenem: {
+    name: 'مروپنم',
+    type: 'reserve',
+    typeLabel: 'ذخیره',
+    power: 5,
+    cost: 22,
+    color: '#ff4d6d',
+    desc: 'آنتی‌بیوتیک ذخیره. فقط زمانی استفاده کنید که هیچ چیز دیگری کارساز نیست — هزینه مقاومت بسیار بالا.',
+  },
+  stewardship: {
+    name: 'مدیریت مصرف',
+    type: 'stewardship',
+    typeLabel: 'مدیریت مصرف',
+    power: 1,
+    cost: 0,
+    color: '#4cc9f0',
+    desc: 'بهداشت دست / واکسیناسیون. تهدیدهای ویروسی را بدون افزایش مقاومت برطرف می‌کند.',
+  },
+};
+
+// Starting hand
+const STARTING_HAND = ['penicillin', 'amoxicillin', 'ceftriaxone', 'stewardship', 'penicillin'];
+
+// ─────────────────────────────────────────────
+//  BACTERIA TYPES
+// ─────────────────────────────────────────────
+const BACTERIA_TYPES = {
+  strep: {
+    name: 'Strep',
+    label: 'استرپتوکوک حساس',
+    hp: 2,
+    speed: 0.24,
+    color: '#3ddc97',
+    radius: 18,
+    resistantTo: [],
+    weakTo: ['narrow', 'broad', 'reserve'],
+    reward: 10,
+  },
+  ecoli: {
+    name: 'E. coli',
+    label: 'ای. کولای ESBL',
+    hp: 4,
+    speed: 0.19,
+    color: '#ffb703',
+    radius: 22,
+    resistantTo: ['narrow'],
+    weakTo: ['broad', 'reserve'],
+    reward: 20,
+  },
+  mrsa: {
+    name: 'MRSA',
+    label: 'MRSA',
+    hp: 6,
+    speed: 0.15,
+    color: '#ff4d6d',
+    radius: 24,
+    resistantTo: ['narrow', 'broad'],
+    weakTo: ['reserve'],
+    reward: 30,
+  },
+  virus: {
+    name: 'Virus',
+    label: 'عفونت ویروسی',
+    hp: 1,
+    speed: 0.30,
+    color: '#4cc9f0',
+    radius: 14,
+    resistantTo: ['narrow', 'broad', 'reserve'],
+    weakTo: ['stewardship'],
+    reward: 15,
+  },
+};
+
+// ─────────────────────────────────────────────
+//  LESSON CONTENT (big pausing pop-ups)
+// ─────────────────────────────────────────────
+const LESSONS = {
+  strep: {
+    icon: '🦠',
+    title: 'تهدید جدید: استرپتوکوک حساس',
+    text: 'استرپتوکوک به بیشتر آنتی‌بیوتیک‌ها حساس است. یک داروی <strong>طیف باریک</strong> مانند پنی‌سیلین ایده‌آل است — هدف را از بین می‌برد و در عین حال آسیب جانبی کمتری به باکتری‌های مفید شما وارد می‌کند و <strong>فشار کمتری</strong> بر نوار مقاومت می‌آورد. داروهای طیف گسترده را برای زمانی که واقعاً به آن‌ها نیاز است نگه دارید.',
+  },
+  ecoli: {
+    icon: '🧫',
+    title: 'تهدید جدید: ای. کولای ESBL',
+    text: 'این <strong>ای. کولای ESBL</strong> در برابر آنتی‌بیوتیک‌های طیف باریک مقاوم است. شما به یک داروی <strong>طیف گسترده</strong> یا <strong>ذخیره</strong> نیاز خواهید داشت — اما هر بار مصرف، نوار مقاومت را بالا می‌برد. این همان بده‌بستان مدیریت دارویی است: داروهای قوی یک منبع مشترک هستند، نه یک پیروزی رایگان.',
+  },
+  mrsa: {
+    icon: '🧬',
+    title: 'تهدید جدید: MRSA',
+    text: '<strong>MRSA</strong> (استافیلوکوکوس اورئوس مقاوم به متی‌سیلین) در برابر هر دو دسته آنتی‌بیوتیک‌های طیف باریک و گسترده مقاوم است. تنها یک آنتی‌بیوتیک <strong>ذخیره</strong> می‌تواند آن را متوقف کند. آن را به‌ندرت به کار ببرید — مقاومت یک منبع محدود و مشترک است و داروهای خط آخر، آخرین سنگر دفاعی هستند.',
+  },
+  virus: {
+    icon: '🦠',
+    title: 'تهدید جدید: عفونت ویروسی',
+    text: 'این یک <strong>ویروس</strong> است، نه باکتری. آنتی‌بیوتیک‌ها هیچ کاری در برابر ویروس‌ها انجام نمی‌دهند — استفاده از آن‌ها فقط مقاومت را تقویت می‌کند. به‌جای آن از کارت <strong>مدیریت مصرف</strong> (بهداشت دست / واکسیناسیون) استفاده کنید: این تهدید را با <strong>هزینه مقاومت صفر</strong> برطرف می‌کند.',
+  },
+};
+
+// ─────────────────────────────────────────────
+//  DOM REFS
+// ─────────────────────────────────────────────
+const scoreEl = document.getElementById('score');
+const waveEl = document.getElementById('wave');
+const resistanceBar = document.getElementById('resistance-bar');
+const resistancePct = document.getElementById('resistance-pct');
+const handEl = document.getElementById('hand');
+const toastEl = document.getElementById('toast');
+const startOverlay = document.getElementById('start-overlay');
+const gameoverOverlay = document.getElementById('gameover-overlay');
+const gameoverTitle = document.getElementById('gameover-title');
+const gameoverMsg = document.getElementById('gameover-msg');
+const modal = document.getElementById('modal');
+
+const lessonModal = document.getElementById('lesson-modal');
+const lessonCard = document.getElementById('lesson-card');
+const lessonIcon = document.getElementById('lesson-icon');
+const lessonTitle = document.getElementById('lesson-title');
+const lessonText = document.getElementById('lesson-text');
+
+// ─────────────────────────────────────────────
+//  UTILITIES
+// ─────────────────────────────────────────────
+function showToast(msg, duration = 2800) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(state.toastTimeout);
+  state.toastTimeout = setTimeout(() => toastEl.classList.remove('show'), duration);
+}
+
+function updateHUD() {
+  scoreEl.textContent = state.score;
+  waveEl.textContent = state.wave;
+  const pct = Math.min(100, Math.round(state.resistance));
+  resistanceBar.style.width = pct + '%';
+  resistancePct.textContent = pct + '%';
+  if (pct > 70) {
+    resistanceBar.style.filter = 'brightness(1.3)';
+  } else {
+    resistanceBar.style.filter = 'none';
+  }
+}
+
+// ─────────────────────────────────────────────
+//  LESSON POP‑UP (pauses the game)
+// ─────────────────────────────────────────────
+function showLesson(typeKey) {
+  const data = LESSONS[typeKey];
+  const typeDef = BACTERIA_TYPES[typeKey];
+  if (!data) return;
+
+  state.paused = true;
+  lessonIcon.textContent = data.icon;
+  lessonTitle.textContent = data.title;
+  lessonText.innerHTML = data.text;
+  lessonCard.style.setProperty('--lesson-accent', typeDef.color);
+  lessonModal.classList.remove('hidden');
+}
+
+function dismissLesson() {
+  if (lessonModal.classList.contains('hidden')) return;
+  lessonModal.classList.add('hidden');
+  state.paused = false;
+  state.lastTime = performance.now();
+}
+
+document.getElementById('lesson-btn').addEventListener('click', dismissLesson);
+document.addEventListener('keydown', (e) => {
+  if ((e.key === 'Enter' || e.key === ' ') && !lessonModal.classList.contains('hidden')) {
+    e.preventDefault();
+    dismissLesson();
+  }
+});
+
+// ─────────────────────────────────────────────
+//  CARD HAND RENDERING
+// ─────────────────────────────────────────────
+function renderHand() {
+  handEl.innerHTML = '';
+  state.hand.forEach((cardKey, idx) => {
+    const def = CARD_LIBRARY[cardKey];
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.dataset.type = def.type;
+    div.dataset.index = idx;
+    const costLabel = def.cost === 0 ? '0%' : '+' + def.cost + '%';
+    div.innerHTML = `
+      <div class="card-cost" style="color:${def.color}">${costLabel}</div>
+      <div><p>...</p></div>
+      <div class="card-name">${def.name}</div>
+      <div class="card-type" style="color:${def.color}">${def.typeLabel}</div>
+      <div class="card-stats">
+        قدرت: ${def.power}<br>
+      </div>
+    `;
+    div.title = def.desc;
+    div.addEventListener('click', () => selectCard(idx));
+    handEl.appendChild(div);
+  });
+}
+
+function selectCard(idx) {
+  if (!state.running || state.gameOver || state.paused) return;
+  const cardKey = state.hand[idx];
+  const def = CARD_LIBRARY[cardKey];
+
+  const target = findTarget(def);
+  if (!target) {
+    showToast('هیچ هدف معتبری برای ' + def.name + ' در حال حاضر وجود ندارد.');
+    return;
+  }
+
+  applyCardEffect(def, target);
+
+  state.hand.splice(idx, 1);
+  state.hand.push(drawRandomCard());
+  renderHand();
+}
+
+function findTarget(def) {
+  const sorted = [...state.bacteria].sort((a, b) => b.y - a.y);
+  for (const b of sorted) {
+    const typeDef = BACTERIA_TYPES[b.typeKey];
+    if (typeDef.weakTo.includes(def.type)) {
+      return b;
+    }
+  }
+  if (def.type !== 'stewardship') {
+    return sorted[0] || null;
+  }
+  return null;
+}
+
+function applyCardEffect(def, target) {
+  const typeDef = BACTERIA_TYPES[target.typeKey];
+
+  state.resistance += def.cost;
+  if (state.resistance >= 100) {
+    state.resistance = 100;
+    endGame(false);
+    return;
+  }
+
+  if (typeDef.weakTo.includes(def.type)) {
+    target.hp -= def.power;
+    spawnHitParticles(target.x, target.y, def.color);
+    if (target.hp <= 0) {
+      killBacterium(target);
+      showToast(`${def.name} مؤثر بود! ${typeDef.label} نابود شد.`, 2000);
+    } else {
+      showToast(`${def.name} به ${typeDef.label} آسیب رساند.`, 1500);
+    }
+  } else {
+    showToast(`${def.name} در برابر ${typeDef.label} بی‌اثر است. مقاومت افزایش یافت.`, 2600);
+    spawnHitParticles(target.x, target.y, '#8b9bb4');
+  }
+
+  updateHUD();
+}
+
+function drawRandomCard() {
+  const pool = ['penicillin', 'amoxicillin', 'ceftriaxone', 'meropenem', 'stewardship'];
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+// ─────────────────────────────────────────────
+//  BACTERIA MANAGEMENT
+// ─────────────────────────────────────────────
+function spawnBacterium() {
+  const wave = state.wave;
+  let typeKey;
+  if (wave === 1) {
+    typeKey = Math.random() < 0.8 ? 'strep' : 'virus';
+  } else if (wave === 2) {
+    const r = Math.random();
+    if (r < 0.5) typeKey = 'strep';
+    else if (r < 0.8) typeKey = 'ecoli';
+    else typeKey = 'virus';
+  } else {
+    const r = Math.random();
+    if (r < 0.35) typeKey = 'strep';
+    else if (r < 0.65) typeKey = 'ecoli';
+    else if (r < 0.85) typeKey = 'mrsa';
+    else typeKey = 'virus';
+  }
+
+  const typeDef = BACTERIA_TYPES[typeKey];
+  const x = 80 + Math.random() * (W - 160);
+  const b = {
+    typeKey,
+    x,
+    y: -30,
+    hp: typeDef.hp,
+    maxHp: typeDef.hp,
+    speed: typeDef.speed,
+    radius: typeDef.radius,
+    color: typeDef.color,
+    label: typeDef.label,
+  };
+  state.bacteria.push(b);
+
+  if (!state.seenTypes) state.seenTypes = new Set();
+  if (!state.seenTypes.has(typeKey)) {
+    state.seenTypes.add(typeKey);
+    showLesson(typeKey);
+  }
+}
+
+function killBacterium(b) {
+  const idx = state.bacteria.indexOf(b);
+  if (idx !== -1) state.bacteria.splice(idx, 1);
+  state.score += BACTERIA_TYPES[b.typeKey].reward;
+  updateHUD();
+}
+
+// ─────────────────────────────────────────────
+//  PARTICLES (visual feedback)
+// ─────────────────────────────────────────────
+function spawnHitParticles(x, y, color) {
+  for (let i = 0; i < 8; i++) {
+    state.particles.push({
+      x, y,
+      vx: (Math.random() - 0.5) * 4,
+      vy: (Math.random() - 0.5) * 4,
+      life: 0.6,
+      color,
+    });
+  }
+}
+
+function updateParticles(dt) {
+  for (let i = state.particles.length - 1; i >= 0; i--) {
+    const p = state.particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life -= dt;
+    if (p.life <= 0) state.particles.splice(i, 1);
+  }
+}
+
+// ─────────────────────────────────────────────
+//  GAME LOOP
+// ─────────────────────────────────────────────
+function gameLoop(timestamp) {
+  if (!state.running) return;
+
+  const dt = Math.min(50, timestamp - state.lastTime) / 1000;
+  state.lastTime = timestamp;
+
+  if (state.paused) {
+    draw();
+    requestAnimationFrame(gameLoop);
+    return;
+  }
+
+  state.spawnTimer += dt * 1000;
+  if (state.spawnTimer >= state.spawnInterval) {
+    state.spawnTimer = 0;
+    spawnBacterium();
+  }
+
+  for (let i = state.bacteria.length - 1; i >= 0; i--) {
+    const b = state.bacteria[i];
+    b.y += b.speed * dt * 60;
+
+    if (b.y > H - 40) {
+      endGame(false, 'باکتری‌ها از خط دفاعی عبور کردند. در یک بیمار واقعی، این می‌تواند به معنای شکست درمان باشد.');
+      return;
+    }
+  }
+
+  state.waveTimer += dt * 1000;
+  if (state.waveTimer >= state.waveDuration) {
+    state.waveTimer = 0;
+    state.wave++;
+    state.spawnInterval = Math.max(1500, state.spawnInterval - 140);
+    showToast(`موج ${state.wave} — سویه‌های مقاوم در حال ظهور هستند. هوشیار باشید!`, 3000);
+    updateHUD();
+  }
+
+  updateParticles(dt);
+  draw();
+
+  requestAnimationFrame(gameLoop);
+}
+
+// ─────────────────────────────────────────────
+//  DRAWING
+// ─────────────────────────────────────────────
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+
+  ctx.strokeStyle = 'rgba(42, 52, 80, 0.35)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 45) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+  for (let y = 0; y < H; y += 45) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+
+  ctx.strokeStyle = 'rgba(61, 220, 151, 0.5)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([8, 8]);
+  ctx.beginPath();
+  ctx.moveTo(0, H - 40);
+  ctx.lineTo(W, H - 40);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  for (const b of state.bacteria) {
+    ctx.shadowColor = b.color;
+    ctx.shadowBlur = 18;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+    ctx.fillStyle = b.color + '33';
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, b.radius * 0.7, 0, Math.PI * 2);
+    ctx.fillStyle = b.color;
+    ctx.fill();
+
+    const barW = b.radius * 2;
+    const barH = 4;
+    const hpFrac = b.hp / b.maxHp;
+    ctx.fillStyle = '#0b1020';
+    ctx.fillRect(b.x - barW / 2, b.y - b.radius - 10, barW, barH);
+    ctx.fillStyle = hpFrac > 0.5 ? '#3ddc97' : hpFrac > 0.25 ? '#ffb703' : '#ff4d6d';
+    ctx.fillRect(b.x - barW / 2, b.y - b.radius - 10, barW * hpFrac, barH);
+
+    ctx.fillStyle = '#e6edf3';
+    ctx.font = 'bold 10px "Segoe UI", Tahoma, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(b.label, b.x, b.y + b.radius + 16);
+  }
+
+  for (const p of state.particles) {
+    ctx.globalAlpha = Math.max(0, p.life / 0.6);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+    ctx.fillStyle = p.color;
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+// ─────────────────────────────────────────────
+//  GAME START / END
+// ─────────────────────────────────────────────
+function startGame() {
+  state.running = true;
+  state.paused = false;
+  state.score = 0;
+  state.wave = 1;
+  state.resistance = 0;
+  state.bacteria = [];
+  state.particles = [];
+  state.spawnTimer = 0;
+  state.spawnInterval = 3000;
+  state.waveTimer = 0;
+  state.gameOver = false;
+  state.hand = [...STARTING_HAND];
+  state.seenTypes = new Set();
+
+  startOverlay.classList.add('hidden');
+  gameoverOverlay.classList.add('hidden');
+  lessonModal.classList.add('hidden');
+  updateHUD();
+  renderHand();
+
+  state.lastTime = performance.now();
+  requestAnimationFrame(gameLoop);
+}
+
+function endGame(won, message) {
+  state.running = false;
+  state.gameOver = true;
+
+  if (won) {
+    gameoverTitle.textContent = 'قهرمان مدیریت دارویی';
+    gameoverMsg.textContent = 'شما مقاومت را پایین نگه داشتید و از بیمار محافظت کردید. بازی خوبی بود!';
+  } else {
+    gameoverTitle.textContent = 'بحران مقاومت';
+    gameoverMsg.textContent = message || 'نوار مقاومت به ۱۰۰٪ رسید. استفاده بی‌رویه از آنتی‌بیوتیک‌ها عفونت‌ها را درمان‌ناپذیر کرده است.';
+  }
+
+  gameoverOverlay.classList.remove('hidden');
+}
+
+// ─────────────────────────────────────────────
+//  EVENT LISTENERS
+// ─────────────────────────────────────────────
+document.getElementById('start-btn').addEventListener('click', startGame);
+document.getElementById('restart-btn').addEventListener('click', startGame);
+document.getElementById('learn-btn').addEventListener('click', () => modal.classList.remove('hidden'));
+document.getElementById('close-modal').addEventListener('click', () => modal.classList.add('hidden'));
+
+// Initial render
+renderHand();
+updateHUD();
+draw();
+</script>
+</body>
+</html>
