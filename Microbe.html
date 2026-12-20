@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -224,8 +223,8 @@
     padding: 32px 34px;
     max-width: 620px;
     width: 100%;
-    max-height: calc(100vh - 40px); 
-    overflow-y: auto;            
+    max-height: calc(100vh - 40px); /* جدید: محتوا از صفحه بیرون نمی‌زند */
+    overflow-y: auto;               /* جدید */
     text-align: center;
     box-shadow: 0 24px 70px rgba(0,0,0,.65), 0 0 60px rgba(0,0,0,.35);
     animation: lessonPop .25s ease-out;
@@ -252,10 +251,197 @@
   #lesson-text em { color: #fff; }
   #lesson-btn { padding: 14px 40px; font-size: 1.05rem; }
 
+  /* ── STORY INTRO ── */
+  #intro-modal {
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse at 50% 30%, #0f1a33 0%, #02040a 80%);
+    display: flex; justify-content: center; align-items: center;
+    z-index: 70; padding: 20px; overflow-y: auto;
+  }
+  #intro-modal.hidden { display: none; }
+  #intro-card {
+    width: 100%; max-width: 640px; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+    margin: auto;
+  }
+  #intro-scene {
+    width: 120px; height: 120px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,.04);
+    border: 2px solid var(--story-accent, var(--accent));
+    box-shadow: 0 0 50px var(--story-accent, var(--accent));
+    overflow: hidden;
+  }
+  #intro-icon { font-size: 3.4rem; line-height: 1; display: block; }
+  #intro-icon.anim-flash  { animation: introFlash 1s ease-in-out 3; }
+  #intro-icon.anim-shrink { animation: introShrink 3.2s ease-in-out forwards; }
+  #intro-icon.anim-float  { animation: introFloat 2.4s ease-in-out infinite; }
+  @keyframes introFlash {
+    0%,100% { filter: brightness(1); transform: scale(1); }
+    50% { filter: brightness(2.4) drop-shadow(0 0 22px #ffb703); transform: scale(1.25); }
+  }
+  @keyframes introShrink {
+    0%   { transform: scale(1.3); }
+    100% { transform: scale(.5); }
+  }
+  @keyframes introFloat {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-9px); }
+  }
+  #intro-body.intro-in { animation: introFade .6s ease-out; }
+  @keyframes introFade {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: none; }
+  }
+  #intro-title {
+    font-size: clamp(1.4rem, 4vw, 2rem);
+    color: var(--story-accent, var(--accent));
+    margin-bottom: 12px;
+  }
+  #intro-text { font-size: 1.1rem; line-height: 1.95; color: var(--text); }
+  #intro-text strong { color: var(--warn); }
+  #intro-dots { display: flex; gap: 8px; margin-top: 4px; }
+  .intro-dot { width: 9px; height: 9px; border-radius: 50%; background: #2a3450; transition: background .2s, transform .2s; }
+  .intro-dot.active { background: var(--story-accent, var(--accent)); transform: scale(1.3); }
+  #intro-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+  #intro-skip { padding: 10px 18px; font-size: .8rem; }
+
+  /* ── MALFUNCTION: ALARM + SHIP INTERIOR ── */
+  @keyframes shakeX {
+    0%,100% { transform: translateX(0); }
+    15% { transform: translateX(-7px) translateY(2px); }
+    30% { transform: translateX(6px) translateY(-2px); }
+    45% { transform: translateX(-5px); }
+    60% { transform: translateX(5px) translateY(1px); }
+    80% { transform: translateX(-3px); }
+  }
+  #canvas-container.shake { animation: shakeX .7s ease-in-out; }
+
+  #alarm-modal {
+    position: fixed; inset: 0; z-index: 80;
+    background: radial-gradient(ellipse at 50% 40%, rgba(70,6,18,.82), rgba(10,2,6,.94));
+    display: flex; justify-content: center; align-items: center;
+    padding: 20px; overflow-y: auto;
+  }
+  #alarm-modal.hidden { display: none; }
+  @keyframes alarmPulse {
+    0%,100% { box-shadow: 0 0 20px rgba(255,77,109,.35), inset 0 0 20px rgba(255,77,109,.08); }
+    50%     { box-shadow: 0 0 60px rgba(255,77,109,.8), inset 0 0 40px rgba(255,77,109,.2); }
+  }
+  @keyframes alarmBlink { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
+  #alarm-card {
+    max-width: 560px; width: 100%; text-align: center; margin: auto;
+    background: linear-gradient(180deg, #2a1220, #170a14);
+    border: 2px solid var(--danger); border-radius: 18px;
+    padding: 30px 28px; animation: alarmPulse 1s ease-in-out infinite;
+  }
+  #alarm-icon { font-size: 3.4rem; line-height: 1; margin-bottom: 8px; animation: alarmBlink .8s steps(2) infinite; }
+  #alarm-card h2 { color: var(--danger); font-size: clamp(1.3rem, 4vw, 1.8rem); margin-bottom: 12px; }
+  #alarm-card p { line-height: 1.9; font-size: 1.05rem; margin-bottom: 22px; }
+  #alarm-card p strong { color: var(--warn); }
+  #alarm-btn { background: var(--danger); color: #fff; }
+  #alarm-btn:hover { box-shadow: 0 6px 20px rgba(255,77,109,.45); }
+
+  @keyframes warpIn {
+    0%   { opacity: 0; filter: brightness(5) blur(10px); transform: scale(1.08); }
+    60%  { opacity: 1; filter: brightness(1.6) blur(2px); }
+    100% { opacity: 1; filter: none; transform: none; }
+  }
+  #repair-modal {
+    position: fixed; inset: 0; z-index: 85;
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,.018) 0 2px, transparent 2px 5px),
+      radial-gradient(ellipse at 50% 0%, #17223f 0%, #070a15 75%);
+    display: flex; justify-content: center; align-items: flex-start;
+    padding: 16px; overflow-y: auto;
+    animation: warpIn .8s ease-out;
+  }
+  #repair-modal.hidden { display: none; }
+  #repair-panel {
+    width: 100%; max-width: 760px; margin: auto;
+    background: linear-gradient(180deg, #151c33, #0d1224);
+    border: 2px solid #2a3450; border-radius: 18px; padding: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.6), inset 0 0 40px rgba(76,201,240,.05);
+  }
+  #rp-head { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  #rp-title { font-weight: 800; font-size: 1.1rem; color: #4cc9f0; }
+  #rp-leds { display: flex; gap: 14px; flex-wrap: wrap; }
+  .rp-led { display: flex; align-items: center; gap: 6px; font-size: .75rem; color: var(--muted); }
+  .rp-led i { width: 10px; height: 10px; border-radius: 50%; background: var(--danger); box-shadow: 0 0 8px var(--danger); animation: alarmBlink 1.1s steps(2) infinite; }
+  .rp-led.active i { background: var(--warn); box-shadow: 0 0 8px var(--warn); animation: alarmBlink .6s steps(2) infinite; }
+  .rp-led.ok i { background: var(--accent); box-shadow: 0 0 8px var(--accent); animation: none; }
+  .rp-led.ok, .rp-led.active { color: var(--text); }
+  #rp-progress { height: 8px; background: #0b1020; border: 1px solid #2a3450; border-radius: 5px; overflow: hidden; margin-bottom: 16px; }
+  #rp-progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #4cc9f0, #3ddc97); transition: width .5s ease; }
+  .rp-step-title { font-size: 1.25rem; font-weight: 800; margin-bottom: 10px; color: var(--text); }
+  .rp-lesson {
+    background: rgba(76,201,240,.07); border-right: 4px solid #4cc9f0; border-radius: 10px;
+    padding: 12px 16px; line-height: 1.95; font-size: 1rem; margin-bottom: 16px;
+  }
+  .rp-lesson strong { color: var(--warn); }
+  .rp-task-title { font-weight: 800; margin-bottom: 10px; color: #4cc9f0; }
+  .rp-slots { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  .rp-slot {
+    min-height: 46px; border: 2px dashed #2a3450; border-radius: 10px; padding: 8px 14px;
+    display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .95rem; line-height: 1.6;
+  }
+  .rp-slot.filled { border-style: solid; border-color: var(--accent); color: var(--text); background: rgba(61,220,151,.08); }
+  .rp-slot b { color: var(--accent); min-width: 1.2em; }
+  .rp-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  .rp-chip {
+    background: var(--card-bg); color: var(--text); border: 2px solid #2a3450; border-radius: 10px;
+    padding: 10px 14px; font: inherit; font-size: .92rem; line-height: 1.6; text-align: start; cursor: pointer;
+    transition: border-color .12s, background .12s, transform .12s; touch-action: manipulation;
+  }
+  .rp-chip:hover:not(.used) { border-color: #4cc9f0; transform: translateY(-2px); }
+  .rp-chip.selected { border-color: #4cc9f0; background: rgba(76,201,240,.16); }
+  .rp-chip.good { border-color: var(--accent); background: rgba(61,220,151,.16); }
+  .rp-chip.bad { border-color: var(--danger); background: rgba(255,77,109,.16); animation: shakeX .45s; }
+  .rp-chip.used { opacity: .45; pointer-events: none; }
+  .rp-chip.good, .rp-chip.locked { pointer-events: none; }
+  .rp-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 12px; }
+  .rp-col { display: flex; flex-direction: column; gap: 10px; }
+  .rp-col-title { font-size: .75rem; color: var(--muted); letter-spacing: .06em; }
+  .rp-feedback { min-height: 1.7em; font-size: .92rem; line-height: 1.8; margin-bottom: 12px; }
+  .rp-feedback.ok { color: var(--accent); }
+  .rp-feedback.err { color: #ff8fa3; }
+  .rp-recap {
+    background: rgba(61,220,151,.08); border: 1px solid rgba(61,220,151,.4); border-radius: 10px;
+    padding: 12px 16px; line-height: 1.9; margin-bottom: 14px;
+  }
+  .rp-recap strong { color: var(--warn); }
+  .rp-actions { display: flex; justify-content: center; gap: 10px; }
+  .rp-final { text-align: center; padding: 8px 4px; }
+  .rp-final .big { font-size: 3.2rem; line-height: 1; margin-bottom: 8px; }
+  .rp-final h2 { color: var(--accent); margin-bottom: 10px; }
+  .rp-final p { line-height: 1.95; margin-bottom: 12px; }
+  .rp-final p strong { color: var(--warn); }
+  @media (max-width: 600px) {
+    #repair-modal { padding: 8px; }
+    #repair-panel { padding: 14px; }
+    .rp-cols { gap: 8px; }
+    .rp-chip { font-size: .85rem; padding: 9px 10px; }
+    .rp-lesson { font-size: .95rem; }
+    #alarm-card { padding: 24px 18px; }
+  }
+
+  /* ── ENDING STORY ── */
+  #gameover-icon { font-size: 4rem; line-height: 1; margin-bottom: 8px; }
+  #gameover-story { color: var(--text) !important; font-size: 1.02rem !important; line-height: 1.9 !important; }
+  #gameover-story strong { color: var(--warn); }
+  #gameover-msg { font-size: .85rem !important; }
+  @media (max-width: 600px) {
+    #intro-scene { width: 100px; height: 100px; }
+    #intro-icon { font-size: 2.8rem; }
+    #intro-text { font-size: 1rem; line-height: 1.85; }
+  }
+
+  /* ═══════════ فقط برای گوشی‌ها — نمای دسکتاپ دست‌نخورده می‌ماند ═══════════ */
   @media (max-width: 600px) {
     body { padding: 8px; }
     #game-wrap { gap: 8px; }
 
+    /* HUD فشرده: امتیاز و موج و دکمه در یک ردیف، نوار مقاومت در ردیف کامل بعدی */
     #hud { gap: 6px 12px; padding: 8px 10px; }
     #resistance-wrap { order: 5; flex: 1 1 100%; min-width: 0; }
     #learn-btn { margin-inline-start: auto; padding: 7px 12px; font-size: .75rem; }
@@ -264,6 +450,7 @@
     #resistance-bar-bg { height: 12px; }
     #resistance-text { font-size: .66rem; margin-top: 1px; }
 
+    /* دست کارت‌ها: اسکرول افقی به‌جای چند ردیف شلوغ */
     #hand {
       flex-wrap: nowrap;
       justify-content: flex-start;
@@ -320,17 +507,17 @@
     <div class="overlay" id="start-overlay">
       <h1>مهاجمان <span>AMR</span></h1>
       <p>
-        باکتری‌ها در حال پیش‌روی هستند. شما مجموعه‌ای از کارت‌های آنتی‌بیوتیک در دست دارید — اما هر کارتی که بازی می‌کنید،
-        <strong>نوار مقاومت</strong> را بالا می‌برد. تا می‌توانید از داروهای طیف باریک استفاده کنید،
-        در برابر تهدیدهای ویروسی از آنتی‌بیوتیک پرهیز کنید و مقاومت را زیر ۱۰۰٪ نگه دارید تا بیمار را نجات دهید
-        و این داروها را برای آینده حفظ کنید.
+        ماجرای یک دانشمند جوان که ناگهان به اندازه‌ی یک میکروب کوچک شد —
+        و حالا باید با هوش، دارو و کمی احتیاط، راه بازگشت به دنیای واقعی را پیدا کند.
       </p>
-      <button class="btn" id="start-btn">شروع بازی</button>
+      <button class="btn" id="start-btn">آغاز ماجرا</button>
     </div>
 
     <!-- Game over overlay -->
     <div class="overlay hidden" id="gameover-overlay">
+      <div id="gameover-icon">💀</div>
       <h1 id="gameover-title">بحران مقاومت</h1>
+      <p id="gameover-story"></p>
       <p id="gameover-msg"></p>
       <button class="btn" id="restart-btn">بازی دوباره</button>
     </div>
@@ -354,6 +541,48 @@
     </ul>
     <p style="font-size:.85rem; color:var(--muted);">منابع: WHO، CDC، NCBI Bookshelf.</p>
     <button class="btn" id="close-modal">متوجه شدم</button>
+  </div>
+</div>
+
+<!-- STORY INTRO -->
+<div id="intro-modal" class="hidden">
+  <div id="intro-card">
+    <div id="intro-scene"><span id="intro-icon">🔬</span></div>
+    <div id="intro-body">
+      <h2 id="intro-title"></h2>
+      <p id="intro-text"></p>
+    </div>
+    <div id="intro-dots"></div>
+    <div id="intro-actions">
+      <button class="btn" id="intro-next">ادامه</button>
+      <button class="btn secondary" id="intro-skip">رد کردن مقدمه</button>
+    </div>
+  </div>
+</div>
+
+<!-- MALFUNCTION ALARM -->
+<div id="alarm-modal" class="hidden">
+  <div id="alarm-card">
+    <div id="alarm-icon">🚨</div>
+    <h2>هشدار: نقص فنی در کشتی!</h2>
+    <p>
+      ناگهان یک موج الکتریکی بدنه‌ی کشتی را می‌لرزاند. چراغ‌های قرمز چشمک می‌زنند و سامانه‌ها یکی‌یکی خاموش می‌شوند.
+      پیش از آنکه موج بعدی برسد، باید <strong>وارد کشتی شوی و آن را تعمیر کنی</strong> —
+      و شاید این بار سلاح تو دانستن باشد، نه دارو.
+    </p>
+    <button class="btn" id="alarm-btn">ورود به کشتی</button>
+  </div>
+</div>
+
+<!-- SHIP INTERIOR / REPAIR ROOM -->
+<div id="repair-modal" class="hidden">
+  <div id="repair-panel">
+    <div id="rp-head">
+      <div id="rp-title">🛠️ داخل کشتی — اتاق تعمیرات</div>
+      <div id="rp-leds"></div>
+    </div>
+    <div id="rp-progress"><div id="rp-progress-bar"></div></div>
+    <div id="rp-stage"></div>
   </div>
 </div>
 
@@ -403,7 +632,18 @@ const state = {
   lastTime: 0,
   toastTimeout: null,
   seenTypes: null,
-  seenCards: new Set(),   
+  seenCards: new Set(),
+  time: 0,
+  bolts: [],
+  malfunctionDone: false,
+  malfunctionPending: false,
+  inRepair: false,
+  ship: { x: W / 2, y: H - 62, angle: 0, recoil: 0, pulse: 0, aimTarget: null, aimTime: 0, aimX: W / 2, broken: false },
+  bg: Array.from({ length: 38 }, () => ({
+    x: Math.random() * W, y: Math.random() * H,
+    r: 6 + Math.random() * 26, sp: 0.1 + Math.random() * 0.35,
+    a: 0.04 + Math.random() * 0.09, c: ['#4cc9f0', '#3ddc97', '#9d7cff'][Math.floor(Math.random() * 3)],
+  })),
 };
 
 // ─────────────────────────────────────────────
@@ -587,6 +827,17 @@ const lessonIcon = document.getElementById('lesson-icon');
 const lessonTitle = document.getElementById('lesson-title');
 const lessonText = document.getElementById('lesson-text');
 
+const introModal = document.getElementById('intro-modal');
+const introCard = document.getElementById('intro-card');
+const introIcon = document.getElementById('intro-icon');
+const introBody = document.getElementById('intro-body');
+const introTitle = document.getElementById('intro-title');
+const introText = document.getElementById('intro-text');
+const introDots = document.getElementById('intro-dots');
+const introNext = document.getElementById('intro-next');
+const gameoverIcon = document.getElementById('gameover-icon');
+const gameoverStory = document.getElementById('gameover-story');
+
 // ─────────────────────────────────────────────
 //  UTILITIES
 // ─────────────────────────────────────────────
@@ -634,6 +885,75 @@ function dismissLesson() {
 }
 
 document.getElementById('lesson-btn').addEventListener('click', dismissLesson);
+
+// ─────────────────────────────────────────────
+//  STORY INTRO (cutscene before the first game)
+// ─────────────────────────────────────────────
+const INTRO_SLIDES = [
+  {
+    icon: '🔬', anim: '', accent: '#4cc9f0',
+    title: 'آزمایشگاه، نیمه‌شب',
+    text: 'پس از ماه‌ها کار روی سویه‌های مقاوم به آنتی‌بیوتیک، یک دانشمند جوان تنها در آزمایشگاه مانده است. دستگاه تازه‌ساخته‌اش — یک اسکنر مولکولی — برای اولین آزمایش آماده است. <strong>«فقط یک بار دیگر...»</strong>',
+  },
+  {
+    icon: '⚡', anim: 'anim-flash', accent: '#ffb703',
+    title: 'یک اشتباه کوچک',
+    text: 'یک کلید اشتباه. اسکنر زوزه می‌کشد، پرتوی سبزی آزمایشگاه را پر می‌کند و دنیا ناگهان شروع به <strong>بزرگ‌شدن</strong> می‌کند... نه — این خود دانشمند است که دارد <strong>کوچک می‌شود</strong>.',
+  },
+  {
+    icon: '🧫', anim: 'anim-shrink', accent: '#3ddc97',
+    title: 'دنیای کوچک',
+    text: 'وقتی چشم باز می‌کند، لبه‌ی یک پتری‌دیش زیر پایش است و اندازه‌ی او حالا به اندازه‌ی یک میکروب است. از دل تاریکی، باکتری‌ها دارند نزدیک می‌شوند.',
+  },
+  {
+    icon: '💊', anim: 'anim-float', accent: '#ff4d6d',
+    title: 'تنها راه بازگشت',
+    text: 'در جیب روپوشش چند دارو باقی مانده است. اسکنر فقط پس از <strong>پنج موج</strong> حمله دوباره روشن می‌شود و او را به اندازه‌ی عادی برمی‌گرداند. اما هر دارو <strong>مقاومت</strong> را بالا می‌برد؛ اگر نوار مقاومت به ۱۰۰٪ برسد یا باکتری‌ها از خط دفاعی عبور کنند، راه برگشتی نخواهد بود. داروی درست را در لحظه‌ی درست انتخاب کن.',
+  },
+];
+let introIdx = 0;
+let introCallback = null;
+
+function renderIntroSlide() {
+  const sl = INTRO_SLIDES[introIdx];
+  introCard.style.setProperty('--story-accent', sl.accent);
+  introModal.style.setProperty('--story-accent', sl.accent);
+  introIcon.textContent = sl.icon;
+  introIcon.className = sl.anim;
+  introTitle.textContent = sl.title;
+  introText.innerHTML = sl.text;
+  introBody.classList.remove('intro-in');
+  void introBody.offsetWidth;
+  introBody.classList.add('intro-in');
+  introDots.innerHTML = INTRO_SLIDES.map((_, i) =>
+    '<span class="intro-dot' + (i === introIdx ? ' active' : '') + '"></span>').join('');
+  introNext.textContent = introIdx === INTRO_SLIDES.length - 1 ? 'شروع نبرد' : 'ادامه';
+}
+
+function showIntro(onDone) {
+  introIdx = 0;
+  introCallback = onDone;
+  introModal.classList.remove('hidden');
+  renderIntroSlide();
+  introNext.focus();
+}
+
+function finishIntro() {
+  introModal.classList.add('hidden');
+  const cb = introCallback;
+  introCallback = null;
+  if (cb) cb();
+}
+
+introNext.addEventListener('click', () => {
+  if (introIdx < INTRO_SLIDES.length - 1) {
+    introIdx++;
+    renderIntroSlide();
+  } else {
+    finishIntro();
+  }
+});
+document.getElementById('intro-skip').addEventListener('click', finishIntro);
 document.addEventListener('keydown', (e) => {
   if ((e.key === 'Enter' || e.key === ' ') && !lessonModal.classList.contains('hidden')) {
     e.preventDefault();
@@ -709,7 +1029,8 @@ function selectCard(idx) {
     const before = state.resistance;
     state.resistance = Math.max(0, before - def.reduction);
     const actual = Math.round(before - state.resistance);
-    spawnHitParticles(W / 2, H - 70, def.color);
+    spawnHitParticles(state.ship.x, state.ship.y, def.color, 20);
+    state.ship.pulse = 1;
     updateHUD();
     showToast(`بازنگری نسخه: مقاومت ${actual}٪ کاهش یافت — مصرف غیرضروری متوقف شد.`, 2800);
     state.hand.splice(idx, 1);
@@ -733,12 +1054,16 @@ function selectCard(idx) {
 
 function findTarget(def) {
   const sorted = [...state.bacteria].sort((a, b) => b.y - a.y);
+  let hasWeak = false;
   for (const b of sorted) {
     const typeDef = BACTERIA_TYPES[b.typeKey];
     if (typeDef.weakTo.includes(def.type)) {
-      return b;
+      hasWeak = true;
+      // skip targets that already have enough shots in flight to kill them
+      if (b.hp - (b.pending || 0) > 0) return b;
     }
   }
+  if (hasWeak) return null;
   if (def.type !== 'stewardship') {
     return sorted[0] || null;
   }
@@ -755,21 +1080,101 @@ function applyCardEffect(def, target) {
     return;
   }
 
-  if (typeDef.weakTo.includes(def.type)) {
-    target.hp -= def.power;
-    spawnHitParticles(target.x, target.y, def.color);
-    if (target.hp <= 0) {
-      killBacterium(target);
+  const effective = typeDef.weakTo.includes(def.type);
+  if (effective) target.pending = (target.pending || 0) + def.power;
+  fireBolt(def, target, effective);
+  updateHUD();
+}
+
+// ── Ship + bolts ──
+function shipAngleTo(target) {
+  const s = state.ship;
+  const a = Math.atan2(target.x - s.x, s.y - target.y);
+  return Math.max(-1.2, Math.min(1.2, a));
+}
+
+function fireBolt(def, target, effective) {
+  const s = state.ship;
+  s.aimTarget = target;
+  s.aimTime = 0.6;
+  s.aimX = Math.max(40, Math.min(W - 40, target.x));
+  s.angle = shipAngleTo(target);
+  s.recoil = 1;
+  const nx = s.x + Math.sin(s.angle) * 27;
+  const ny = s.y - Math.cos(s.angle) * 27;
+  state.bolts.push({
+    x: nx, y: ny, px: nx, py: ny, dx: 0, dy: -1,
+    target, def, effective,
+    color: effective ? def.color : '#8b9bb4',
+    tx: target.x, ty: target.y,
+    speed: 13,
+  });
+  spawnHitParticles(nx, ny, def.color, 6);
+}
+
+function boltImpact(bo) {
+  const b = bo.target, def = bo.def;
+  if (b.dead) { spawnHitParticles(bo.x, bo.y, bo.color, 6); return; }
+  const typeDef = BACTERIA_TYPES[b.typeKey];
+  if (bo.effective) {
+    b.pending = Math.max(0, (b.pending || 0) - def.power);
+    b.hp -= def.power;
+    b.flash = 0.18;
+    spawnHitParticles(b.x, b.y, def.color);
+    if (b.hp <= 0) {
+      spawnHitParticles(b.x, b.y, def.color, 26);
+      spawnHitParticles(b.x, b.y, b.color, 14);
+      killBacterium(b);
       showToast(`${def.name} مؤثر بود! ${typeDef.label} نابود شد.`, 2000);
     } else {
       showToast(`${def.name} به ${typeDef.label} آسیب رساند.`, 1500);
     }
   } else {
+    b.flash = 0.1;
+    spawnHitParticles(b.x, b.y, '#8b9bb4');
     showToast(`${def.name} در برابر ${typeDef.label} بی‌اثر است. مقاومت افزایش یافت.`, 2600);
-    spawnHitParticles(target.x, target.y, '#8b9bb4');
   }
+}
 
-  updateHUD();
+function updateBolts(dt) {
+  for (let i = state.bolts.length - 1; i >= 0; i--) {
+    const bo = state.bolts[i];
+    if (!bo.target.dead) { bo.tx = bo.target.x; bo.ty = bo.target.y; }
+    const dx = bo.tx - bo.x, dy = bo.ty - bo.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    const step = bo.speed * dt * 60;
+    const hitR = bo.target.dead ? 4 : bo.target.radius * 0.5;
+    if (dist <= step + hitR) {
+      boltImpact(bo);
+      state.bolts.splice(i, 1);
+      continue;
+    }
+    bo.px = bo.x; bo.py = bo.y;
+    bo.dx = dx / dist; bo.dy = dy / dist;
+    bo.x += bo.dx * step;
+    bo.y += bo.dy * step;
+    state.particles.push({ x: bo.x, y: bo.y, vx: (Math.random() - .5) * .6, vy: (Math.random() - .5) * .6, life: 0.28, color: bo.color, size: 2.5 });
+  }
+}
+
+function updateShip(dt) {
+  const s = state.ship;
+  s.x += (s.aimX - s.x) * Math.min(1, dt * 9);
+  if (s.aimTime > 0 && s.aimTarget && !s.aimTarget.dead) {
+    s.aimTime -= dt;
+    s.angle += (shipAngleTo(s.aimTarget) - s.angle) * Math.min(1, dt * 14);
+  } else {
+    s.angle += (0 - s.angle) * Math.min(1, dt * 6);
+  }
+  s.recoil = Math.max(0, s.recoil - dt * 6);
+  s.pulse = Math.max(0, s.pulse - dt * 1.6);
+}
+
+function updateBg(dt) {
+  for (const d of state.bg) {
+    d.y -= d.sp * dt * 60;
+    if (d.y < -d.r * 2) { d.y = H + d.r * 2; d.x = Math.random() * W; }
+  }
 }
 
 function drawRandomCard() {
@@ -825,6 +1230,10 @@ function spawnBacterium() {
     radius: typeDef.radius,
     color: typeDef.color,
     label: typeDef.label,
+    phase: Math.random() * Math.PI * 2,
+    pending: 0,
+    flash: 0,
+    dead: false,
   };
   state.bacteria.push(b);
 
@@ -836,6 +1245,7 @@ function spawnBacterium() {
 }
 
 function killBacterium(b) {
+  b.dead = true;
   const idx = state.bacteria.indexOf(b);
   if (idx !== -1) state.bacteria.splice(idx, 1);
   state.score += BACTERIA_TYPES[b.typeKey].reward;
@@ -845,14 +1255,17 @@ function killBacterium(b) {
 // ─────────────────────────────────────────────
 //  PARTICLES (visual feedback)
 // ─────────────────────────────────────────────
-function spawnHitParticles(x, y, color) {
-  for (let i = 0; i < 8; i++) {
+function spawnHitParticles(x, y, color, n = 8) {
+  for (let i = 0; i < n; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const sp = 1 + Math.random() * (n > 12 ? 5 : 3);
     state.particles.push({
       x, y,
-      vx: (Math.random() - 0.5) * 4,
-      vy: (Math.random() - 0.5) * 4,
-      life: 0.6,
+      vx: Math.cos(ang) * sp,
+      vy: Math.sin(ang) * sp,
+      life: 0.4 + Math.random() * 0.4,
       color,
+      size: 2 + Math.random() * 2.5,
     });
   }
 }
@@ -877,6 +1290,15 @@ function gameLoop(timestamp) {
   state.lastTime = timestamp;
 
   if (state.paused) {
+    draw();
+    requestAnimationFrame(gameLoop);
+    return;
+  }
+
+  // Mid-game ship malfunction: starts as soon as no other pop-up is open.
+  if (state.malfunctionPending) {
+    state.malfunctionPending = false;
+    startMalfunction();
     draw();
     requestAnimationFrame(gameLoop);
     return;
@@ -913,12 +1335,18 @@ function gameLoop(timestamp) {
     } else {
       state.waveTimer = 0;
       state.wave++;
+      if (state.wave === 3 && !state.malfunctionDone) { state.malfunctionDone = true; state.malfunctionPending = true; }
       state.spawnInterval = Math.max(1500, state.spawnInterval - 140);
       showToast(`موج ${state.wave} — سویه‌های مقاوم در حال ظهور هستند. هوشیار باشید!`, 3000);
       updateHUD();
     }
   }
 
+  state.time += dt;
+  for (const b of state.bacteria) { if (b.flash > 0) b.flash -= dt; }
+  updateShip(dt);
+  updateBolts(dt);
+  updateBg(dt);
   updateParticles(dt);
   draw();
 
@@ -928,68 +1356,615 @@ function gameLoop(timestamp) {
 // ─────────────────────────────────────────────
 //  DRAWING
 // ─────────────────────────────────────────────
-function draw() {
-  ctx.clearRect(0, 0, W, H);
+// ── colour helpers ──
+function hexRgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+function rgba(h, a) { const [r, g, b] = hexRgb(h); return `rgba(${r},${g},${b},${a})`; }
+function shade(h, amt) {
+  const [r, g, b] = hexRgb(h);
+  const f = amt >= 0 ? 255 : 0, t = Math.abs(amt);
+  return `rgb(${Math.round(r + (f - r) * t)},${Math.round(g + (f - g) * t)},${Math.round(b + (f - b) * t)})`;
+}
 
-  ctx.strokeStyle = 'rgba(42, 52, 80, 0.35)';
+function blob(x, y, rad, color, flash) {
+  const g = ctx.createRadialGradient(x - rad * .35, y - rad * .35, rad * .1, x, y, rad);
+  g.addColorStop(0, shade(color, flash ? .95 : .6));
+  g.addColorStop(.6, flash ? shade(color, .6) : color);
+  g.addColorStop(1, shade(color, -.5));
+  ctx.beginPath();
+  ctx.arc(x, y, rad, 0, Math.PI * 2);
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = shade(color, .4);
+  ctx.stroke();
+}
+
+function drawBackground(t) {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#070b18');
+  g.addColorStop(1, '#0c1630');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  for (const d of state.bg) {
+    const rg = ctx.createRadialGradient(d.x, d.y, 0, d.x, d.y, d.r);
+    rg.addColorStop(0, rgba(d.c, d.a * 1.6));
+    rg.addColorStop(1, rgba(d.c, 0));
+    ctx.fillStyle = rg;
+    ctx.beginPath();
+    ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.strokeStyle = 'rgba(42, 52, 80, 0.2)';
   ctx.lineWidth = 1;
-  for (let x = 0; x < W; x += 45) {
-    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
-  }
-  for (let y = 0; y < H; y += 45) {
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-  }
+  for (let x = 0; x < W; x += 45) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 45) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
 
-  ctx.strokeStyle = 'rgba(61, 220, 151, 0.5)';
+  // defence zone
+  const zg = ctx.createLinearGradient(0, H - 40, 0, H);
+  zg.addColorStop(0, 'rgba(61,220,151,.14)');
+  zg.addColorStop(1, 'rgba(61,220,151,0)');
+  ctx.fillStyle = zg;
+  ctx.fillRect(0, H - 40, W, 40);
+
+  ctx.save();
+  ctx.strokeStyle = `rgba(61, 220, 151, ${0.55 + 0.2 * Math.sin(t * 3)})`;
+  ctx.shadowColor = '#3ddc97';
+  ctx.shadowBlur = 12;
   ctx.lineWidth = 2;
   ctx.setLineDash([8, 8]);
   ctx.beginPath();
   ctx.moveTo(0, H - 40);
   ctx.lineTo(W, H - 40);
   ctx.stroke();
+  ctx.restore();
   ctx.setLineDash([]);
+}
 
-  for (const b of state.bacteria) {
-    ctx.shadowColor = b.color;
-    ctx.shadowBlur = 18;
+function drawBacterium(b, t) {
+  const r = b.radius, c = b.color, ph = b.phase, fl = b.flash > 0;
+  ctx.save();
+  ctx.translate(b.x, b.y);
+
+  const halo = ctx.createRadialGradient(0, 0, r * .4, 0, 0, r * 1.8);
+  halo.addColorStop(0, rgba(c, fl ? .5 : .28));
+  halo.addColorStop(1, rgba(c, 0));
+  ctx.fillStyle = halo;
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 1.8, 0, Math.PI * 2);
+  ctx.fill();
+
+  const wob = Math.sin(t * 3 + ph) * 0.12;
+
+  if (b.typeKey === 'strep') {
+    ctx.rotate(wob + 0.5);
+    for (let i = -1; i <= 1; i++) blob(i * r * .58, Math.sin(t * 4 + ph + i) * 1.2, r * .42, c, fl);
+  } else if (b.typeKey === 'ecoli') {
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = rgba(c, .55);
+    for (let k = 0; k < 3; k++) {
+      const bx = -r * .45 + k * r * .45;
+      ctx.beginPath();
+      ctx.moveTo(bx, -r * .6);
+      for (let j = 1; j <= 8; j++) ctx.lineTo(bx + Math.sin(t * 6 + j * .8 + k + ph) * 3, -r * .6 - j * r * .17);
+      ctx.stroke();
+    }
+    ctx.rotate(wob);
+    ctx.lineWidth = r * 1.0;
+    ctx.strokeStyle = fl ? shade(c, .8) : shade(c, -.35);
+    ctx.beginPath(); ctx.moveTo(0, -r * .45); ctx.lineTo(0, r * .45); ctx.stroke();
+    ctx.lineWidth = r * .72;
+    ctx.strokeStyle = fl ? shade(c, .9) : c;
+    ctx.beginPath(); ctx.moveTo(0, -r * .42); ctx.lineTo(0, r * .42); ctx.stroke();
+    ctx.lineWidth = r * .3;
+    ctx.strokeStyle = shade(c, .55);
+    ctx.beginPath(); ctx.moveTo(-r * .15, -r * .3); ctx.lineTo(-r * .15, r * .3); ctx.stroke();
+    ctx.fillStyle = 'rgba(0,0,0,.25)';
+    ctx.beginPath(); ctx.ellipse(r * .1, 0, r * .16, r * .3, 0, 0, Math.PI * 2); ctx.fill();
+  } else if (b.typeKey === 'mrsa') {
+    ctx.rotate(wob * 1.5);
+    const pts = [[0, 0], [.5, -.3], [-.5, -.3], [.32, .5], [-.32, .5]];
+    for (const [ox, oy] of pts) blob(ox * r + Math.sin(t * 3 + ph + ox) * 1, oy * r, r * .42, c, fl);
+  } else {
+    ctx.rotate(t * 0.4 + ph);
+    ctx.strokeStyle = shade(c, .3);
+    ctx.lineWidth = 1.5;
+    for (let i = 0; i < 12; i++) {
+      const a = i * Math.PI / 6;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      ctx.beginPath(); ctx.moveTo(ca * r * .5, sa * r * .5); ctx.lineTo(ca * r * .92, sa * r * .92); ctx.stroke();
+      ctx.beginPath(); ctx.arc(ca * r * .98, sa * r * .98, r * .1, 0, Math.PI * 2);
+      ctx.fillStyle = shade(c, .5); ctx.fill();
+    }
+    blob(0, 0, r * .58, c, fl);
+    ctx.fillStyle = 'rgba(0,0,0,.28)';
+    ctx.beginPath(); ctx.arc(0, 0, r * .2, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+
+  // hp bar
+  const barW = r * 2, barH = 4;
+  const hpFrac = Math.max(0, b.hp / b.maxHp);
+  ctx.fillStyle = '#0b1020';
+  ctx.fillRect(b.x - barW / 2 - 1, b.y - r - 11, barW + 2, barH + 2);
+  ctx.fillStyle = hpFrac > 0.5 ? '#3ddc97' : hpFrac > 0.25 ? '#ffb703' : '#ff4d6d';
+  ctx.fillRect(b.x - barW / 2, b.y - r - 10, barW * hpFrac, barH);
+
+  ctx.fillStyle = '#e6edf3';
+  ctx.font = 'bold ' + LABEL_FONT_PX + 'px "Segoe UI", Tahoma, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(b.label, b.x, b.y + r + 16);
+}
+
+function drawShip(t) {
+  const s = state.ship;
+  const bob = Math.sin(t * 2.5) * 1.5;
+  ctx.save();
+  ctx.translate(s.x, s.y + bob + s.recoil * 5);
+
+  // pulse ring (review card)
+  if (s.pulse > 0) {
     ctx.beginPath();
-    ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
-    ctx.fillStyle = b.color + '33';
-    ctx.fill();
-    ctx.shadowBlur = 0;
-
-    ctx.beginPath();
-    ctx.arc(b.x, b.y, b.radius * 0.7, 0, Math.PI * 2);
-    ctx.fillStyle = b.color;
-    ctx.fill();
-
-    const barW = b.radius * 2;
-    const barH = 4;
-    const hpFrac = b.hp / b.maxHp;
-    ctx.fillStyle = '#0b1020';
-    ctx.fillRect(b.x - barW / 2, b.y - b.radius - 10, barW, barH);
-    ctx.fillStyle = hpFrac > 0.5 ? '#3ddc97' : hpFrac > 0.25 ? '#ffb703' : '#ff4d6d';
-    ctx.fillRect(b.x - barW / 2, b.y - b.radius - 10, barW * hpFrac, barH);
-
-    ctx.fillStyle = '#e6edf3';
-    ctx.font = 'bold ' + LABEL_FONT_PX + 'px "Segoe UI", Tahoma, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(b.label, b.x, b.y + b.radius + 16);
+    ctx.arc(0, 0, 22 + (1 - s.pulse) * 70, 0, Math.PI * 2);
+    ctx.strokeStyle = rgba('#9d7cff', s.pulse * .8);
+    ctx.lineWidth = 3;
+    ctx.stroke();
   }
 
-  for (const p of state.particles) {
-    ctx.globalAlpha = Math.max(0, p.life / 0.6);
+  // malfunction: red alarm ring + sparks
+  if (s.broken) {
+    const bt = performance.now() / 1000;
+    const blink = Math.sin(bt * 10) > 0;
     ctx.beginPath();
-    ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+    ctx.arc(0, 0, 30, 0, Math.PI * 2);
+    ctx.strokeStyle = blink ? 'rgba(255,77,109,.85)' : 'rgba(255,77,109,.25)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    ctx.strokeStyle = '#ffd166';
+    ctx.lineWidth = 1.5;
+    for (let i = 0; i < 4; i++) {
+      const a = Math.random() * Math.PI * 2, d = 10 + Math.random() * 14;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * d, Math.sin(a) * d);
+      ctx.lineTo(Math.cos(a) * (d + 5 + Math.random() * 6), Math.sin(a) * (d + 5 + Math.random() * 6));
+      ctx.stroke();
+    }
+  }
+
+  // engine flame (always points down)
+  const fl = 9 + Math.sin(t * 45) * 3 + Math.random() * 2;
+  const fg = ctx.createLinearGradient(0, 12, 0, 12 + fl);
+  fg.addColorStop(0, 'rgba(255,255,255,.95)');
+  fg.addColorStop(.4, 'rgba(255,183,3,.85)');
+  fg.addColorStop(1, 'rgba(255,77,109,0)');
+  ctx.fillStyle = fg;
+  ctx.beginPath(); ctx.moveTo(-5, 12); ctx.lineTo(5, 12); ctx.lineTo(0, 12 + fl); ctx.closePath(); ctx.fill();
+
+  ctx.rotate(s.angle);
+  ctx.shadowColor = '#4cc9f0';
+  ctx.shadowBlur = 14;
+
+  // wings / hull
+  const hg = ctx.createLinearGradient(-20, 0, 20, 0);
+  hg.addColorStop(0, '#6b7fa6'); hg.addColorStop(.5, '#e6edf3'); hg.addColorStop(1, '#6b7fa6');
+  ctx.fillStyle = hg;
+  ctx.beginPath();
+  ctx.moveTo(0, -22);
+  ctx.lineTo(7, -6);
+  ctx.lineTo(20, 12);
+  ctx.lineTo(9, 9);
+  ctx.lineTo(0, 14);
+  ctx.lineTo(-9, 9);
+  ctx.lineTo(-20, 12);
+  ctx.lineTo(-7, -6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = '#2a3450';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // wing stripes
+  ctx.fillStyle = '#3ddc97';
+  ctx.beginPath(); ctx.moveTo(9, 3); ctx.lineTo(17, 11); ctx.lineTo(10, 9); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-9, 3); ctx.lineTo(-17, 11); ctx.lineTo(-10, 9); ctx.closePath(); ctx.fill();
+
+  // cockpit
+  const cg = ctx.createLinearGradient(0, -12, 0, 4);
+  cg.addColorStop(0, '#b8f2ff'); cg.addColorStop(1, '#1b6f9a');
+  ctx.fillStyle = cg;
+  ctx.beginPath(); ctx.ellipse(0, -4, 3.8, 7, 0, 0, Math.PI * 2); ctx.fill();
+
+  // cannon
+  ctx.strokeStyle = '#9fb3d4';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(0, -20); ctx.lineTo(0, -27); ctx.stroke();
+
+  // blinking wing lights
+  const on = Math.sin(t * 6) > 0;
+  ctx.fillStyle = on ? '#ff4d6d' : '#5a2634';
+  ctx.beginPath(); ctx.arc(-18, 11, 1.8, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = on ? '#5a2634' : '#ff4d6d';
+  ctx.beginPath(); ctx.arc(18, 11, 1.8, 0, Math.PI * 2); ctx.fill();
+
+  // muzzle flash
+  if (s.recoil > 0.5) {
+    const mg = ctx.createRadialGradient(0, -28, 0, 0, -28, 14);
+    mg.addColorStop(0, 'rgba(255,255,255,.95)');
+    mg.addColorStop(1, 'rgba(76,201,240,0)');
+    ctx.fillStyle = mg;
+    ctx.beginPath(); ctx.arc(0, -28, 14, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawBolts() {
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.lineCap = 'round';
+  for (const bo of state.bolts) {
+    const tx = bo.x - bo.dx * 20, ty = bo.y - bo.dy * 20;
+    ctx.shadowColor = bo.color;
+    ctx.shadowBlur = 16;
+    ctx.strokeStyle = bo.color;
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(bo.x, bo.y); ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(bo.x, bo.y); ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(bo.x, bo.y, 3.5, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function draw() {
+  const t = state.time;
+  ctx.clearRect(0, 0, W, H);
+  drawBackground(t);
+
+  for (const b of state.bacteria) drawBacterium(b, t);
+  drawBolts();
+  drawShip(t);
+
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  for (const p of state.particles) {
+    const k = Math.max(0, p.life / 0.6);
+    ctx.globalAlpha = Math.min(1, k);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, (p.size || 3) * (0.5 + 0.5 * Math.min(1, k)), 0, Math.PI * 2);
     ctx.fillStyle = p.color;
     ctx.fill();
   }
+  ctx.restore();
   ctx.globalAlpha = 1;
+
+  // vignette
+  const vg = ctx.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, Math.max(W, H) * .75);
+  vg.addColorStop(0, 'rgba(0,0,0,0)');
+  vg.addColorStop(1, 'rgba(0,0,0,.45)');
+  ctx.fillStyle = vg;
+  ctx.fillRect(0, 0, W, H);
 }
 
 // ─────────────────────────────────────────────
 //  GAME START / END
 // ─────────────────────────────────────────────
+// ─────────────────────────────────────────────
+//  MALFUNCTION: SHIP INTERIOR REPAIR (prevention & medicine)
+// ─────────────────────────────────────────────
+const REPAIR_REWARD = 15;      // % resistance removed after a successful repair
+const REPAIR_SCORE  = 50;
+
+const REPAIR_STEPS = [
+  {
+    led: 'مولد سپر',
+    title: '🛡️ مولد سپر ایمنی — واکسن چطور کار می‌کند؟',
+    lesson: 'سپر کشتی مثل <strong>واکسن</strong> کار می‌کند: پیش از حمله، دفاع را آموزش می‌دهد. واکسن حاوی بخشی <strong>بی‌خطر</strong> از میکروب (یا شکل ضعیف‌شده‌ی آن) است. سیستم ایمنی با دیدن آن تمرین می‌کند و <strong>آنتی‌بادی</strong> و <strong>سلول‌های حافظه</strong> می‌سازد؛ پس وقتی میکروب واقعی برسد، پاسخ سریع‌تر و قوی‌تر است.',
+    type: 'order',
+    task: 'مراحل راه‌اندازی سپر را به ترتیب درست فعال کن:',
+    items: [
+      'بخشی بی‌خطر از میکروب وارد بدن می‌شود',
+      'سیستم ایمنی آنتی‌بادی و سلول‌های حافظه می‌سازد',
+      'بعداً که میکروب واقعی برسد، دفاع سریع‌تر و قوی‌تر است',
+    ],
+    hint: 'اول باید بدن چیزی ببیند، بعد یاد بگیرد، و در پایان از آن یادگیری استفاده کند.',
+    recap: '<strong>واکسن درمان نیست، پیشگیری است</strong> — بیماری را پیش از شروع متوقف می‌کند. هر چه افراد بیشتری واکسینه باشند، میکروب سخت‌تر پخش می‌شود (<strong>ایمنی جمعی</strong>). کمتر بیمارشدن یعنی نیاز کمتر به آنتی‌بیوتیک.',
+  },
+  {
+    led: 'فیلتر هوا',
+    title: '🌬️ فیلتر هوا — عادت‌های بهداشتی',
+    lesson: 'فیلتر هوا میکروب‌ها را پیش از رسیدن به سرنشین‌ها می‌گیرد؛ بهداشت هم همین کار را می‌کند. <strong>شستن دست با آب و صابون</strong> (دست‌کم ۲۰ ثانیه)، <strong>پوشاندن سرفه و عطسه</strong> با آرنج یا دستمال، <strong>ماندن در خانه</strong> هنگام بیماری و <strong>به‌روز بودن واکسن‌ها</strong> راه‌های اصلی جلوگیری از انتقال عفونت‌اند.',
+    type: 'pick',
+    task: 'چهار عادت درست را برای فیلتر هوا انتخاب کن، سپس «تأیید» را بزن:',
+    options: [
+      { t: 'شستن دست با آب و صابون دست‌کم ۲۰ ثانیه', ok: true },
+      { t: 'پوشاندن سرفه و عطسه با آرنج یا دستمال', ok: true },
+      { t: 'ماندن در خانه وقتی بیمارم', ok: true },
+      { t: 'به‌روز نگه‌داشتن واکسن‌ها', ok: true },
+      { t: 'مصرف آنتی‌بیوتیک باقی‌مانده از دفعه‌ی قبل برای سرماخوردگی', ok: false, why: 'سرماخوردگی ویروسی است؛ آنتی‌بیوتیک روی آن اثری ندارد و فقط مقاومت را بالا می‌برد. داروی باقی‌مانده را هم نباید خودسرانه مصرف کرد.' },
+      { t: 'دادن داروهای خودم به اعضای خانواده‌ای که علائم مشابه دارند', ok: false, why: 'داروی یک نفر برای دیگری مناسب یا بی‌خطر نیست؛ نوع بیماری، دوز و شرایط هر فرد فرق می‌کند.' },
+      { t: 'خوردن آنتی‌بیوتیک برای آنفولانزا، «برای اطمینان»', ok: false, why: 'آنفولانزا ویروسی است. آنتی‌بیوتیک بی‌فایده است و مصرف غیرضروری آن مقاومت را تقویت می‌کند.' },
+      { t: 'استفاده‌ی مشترک از وسایل شخصی مثل حوله و مسواک', ok: false, why: 'وسایل شخصی مشترک می‌توانند میکروب را از یک نفر به دیگری منتقل کنند.' },
+    ],
+    recap: '<strong>بهداشت ساده، قدرتمندترین «داروی» ارزان است.</strong> هر عفونتی که پیشگیری شود، یعنی یک نسخه‌ی آنتی‌بیوتیک کمتر و فشار کمتر برای ساخته‌شدن میکروب‌های مقاوم.',
+  },
+  {
+    led: 'توزیع‌کننده‌ی دارو',
+    title: '💊 توزیع‌کننده‌ی دارو — هر دارو چه هدفی دارد؟',
+    lesson: 'دارو شمشیر همه‌کاره نیست؛ هر کدام <strong>هدف مشخصی</strong> دارد. <strong>آنتی‌بیوتیک</strong> فقط باکتری‌ها را هدف می‌گیرد و روی ویروس اثری ندارد. <strong>داروی ضدویروس</strong> فقط ویروس‌های مشخصی را مهار می‌کند. <strong>واکسن</strong> پیش از بیماری آماده‌ات می‌کند، و <strong>تب‌بر و مسکن</strong> فقط علائم را کم می‌کنند.',
+    type: 'match',
+    task: 'هر دارو را به هدف درستش وصل کن (اول دارو، بعد هدف):',
+    pairs: [
+      { id: 'abx', left: 'آنتی‌بیوتیک', right: 'عفونت‌های باکتریایی' },
+      { id: 'antiviral', left: 'داروی ضدویروس', right: 'ویروس‌های مشخص، مثل آنفولانزا' },
+      { id: 'vaccine', left: 'واکسن', right: 'آماده‌سازی بدن پیش از بیماری' },
+      { id: 'symptom', left: 'تب‌بر / مسکن', right: 'کم‌کردن تب و درد، بدون کشتن میکروب' },
+    ],
+    recap: 'به همین دلیل آنتی‌بیوتیک برای <strong>سرماخوردگی و آنفولانزا (ویروسی)</strong> بی‌فایده است. داروی درست، برای بیماری درست، در زمان درست — و فقط وقتی لازم است.',
+  },
+];
+
+const alarmModal = document.getElementById('alarm-modal');
+const repairModal = document.getElementById('repair-modal');
+const rpStage = document.getElementById('rp-stage');
+const rpLeds = document.getElementById('rp-leds');
+const rpBar = document.getElementById('rp-progress-bar');
+const canvasContainer = document.getElementById('canvas-container');
+let repairIdx = 0;
+
+function shuffled(arr, avoidSame) {
+  const a = arr.slice();
+  for (let tries = 0; tries < 20; tries++) {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    if (!avoidSame || a.some((v, i) => v !== arr[i])) break;
+  }
+  return a;
+}
+function faNum(n) { return n.toLocaleString('fa-IR'); }
+
+function startMalfunction() {
+  state.paused = true;
+  state.inRepair = true;
+  state.ship.broken = true;
+  alarmModal.classList.remove('hidden');
+  canvasContainer.classList.add('shake');
+  setTimeout(() => canvasContainer.classList.remove('shake'), 800);
+}
+
+function enterShip() {
+  alarmModal.classList.add('hidden');
+  repairIdx = 0;
+  repairModal.classList.remove('hidden');
+  repairModal.scrollTop = 0;
+  renderRepairStep();
+}
+
+function updateRepairLeds() {
+  rpLeds.innerHTML = REPAIR_STEPS.map((st, i) =>
+    '<div class="rp-led ' + (i < repairIdx ? 'ok' : i === repairIdx ? 'active' : '') + '"><i></i>' + st.led + '</div>').join('');
+  rpBar.style.width = Math.round((repairIdx / REPAIR_STEPS.length) * 100) + '%';
+}
+
+function renderRepairStep() {
+  updateRepairLeds();
+  const st = REPAIR_STEPS[repairIdx];
+  rpStage.innerHTML = '';
+
+  const title = document.createElement('div');
+  title.className = 'rp-step-title';
+  title.textContent = st.title;
+  const lesson = document.createElement('div');
+  lesson.className = 'rp-lesson';
+  lesson.innerHTML = st.lesson;
+  const taskTitle = document.createElement('div');
+  taskTitle.className = 'rp-task-title';
+  taskTitle.textContent = st.task;
+  const box = document.createElement('div');
+  const fb = document.createElement('div');
+  fb.className = 'rp-feedback';
+  const after = document.createElement('div');
+  rpStage.append(title, lesson, taskTitle, box, fb, after);
+
+  const onSuccess = () => {
+    fb.className = 'rp-feedback ok';
+    fb.textContent = '✔ این سامانه تعمیر شد!';
+    const recap = document.createElement('div');
+    recap.className = 'rp-recap';
+    recap.innerHTML = '💡 ' + st.recap;
+    const actions = document.createElement('div');
+    actions.className = 'rp-actions';
+    const btn = document.createElement('button');
+    btn.className = 'btn';
+    btn.textContent = repairIdx === REPAIR_STEPS.length - 1 ? 'روشن‌کردن کشتی' : 'سامانه‌ی بعدی';
+    btn.addEventListener('click', () => {
+      repairIdx++;
+      if (repairIdx >= REPAIR_STEPS.length) renderRepairFinal();
+      else { renderRepairStep(); repairModal.scrollTop = 0; }
+    });
+    actions.appendChild(btn);
+    after.append(recap, actions);
+    after.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
+
+  if (st.type === 'order') initOrderTask(st, box, fb, onSuccess);
+  else if (st.type === 'pick') initPickTask(st, box, fb, onSuccess);
+  else initMatchTask(st, box, fb, onSuccess);
+}
+
+function setFb(fb, cls, html) { fb.className = 'rp-feedback ' + cls; fb.innerHTML = html; }
+
+// ── step 1: put the steps in order ──
+function initOrderTask(st, box, fb, onSuccess) {
+  const slots = document.createElement('div');
+  slots.className = 'rp-slots';
+  const slotEls = st.items.map((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'rp-slot';
+    d.innerHTML = '<b>' + faNum(i + 1) + '.</b><span></span>';
+    slots.appendChild(d);
+    return d;
+  });
+  const chips = document.createElement('div');
+  chips.className = 'rp-chips';
+  let next = 0;
+  shuffled(st.items.map((t, i) => ({ t, i })), true).forEach(item => {
+    const b = document.createElement('button');
+    b.className = 'rp-chip';
+    b.textContent = item.t;
+    b.addEventListener('click', () => {
+      if (item.i === next) {
+        slotEls[next].classList.add('filled');
+        slotEls[next].querySelector('span').textContent = item.t;
+        b.classList.add('used');
+        next++;
+        if (next === st.items.length) onSuccess();
+        else setFb(fb, 'ok', 'درست! مرحله‌ی بعدی را انتخاب کن.');
+      } else {
+        b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad');
+        setTimeout(() => b.classList.remove('bad'), 500);
+        setFb(fb, 'err', 'اتصال اشتباه — جرقه زد! 💥 ' + st.hint);
+      }
+    });
+    chips.appendChild(b);
+  });
+  box.append(slots, chips);
+}
+
+// ── step 2: pick the correct habits ──
+function initPickTask(st, box, fb, onSuccess) {
+  const chips = document.createElement('div');
+  chips.className = 'rp-chips';
+  const sel = new Set();
+  const els = [];
+  st.options.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className = 'rp-chip';
+    b.textContent = o.t;
+    b.addEventListener('click', () => {
+      b.classList.remove('bad');
+      if (sel.has(i)) { sel.delete(i); b.classList.remove('selected'); }
+      else { sel.add(i); b.classList.add('selected'); }
+    });
+    els.push(b);
+    chips.appendChild(b);
+  });
+  const shuffledEls = shuffled(els, false);
+  chips.innerHTML = '';
+  shuffledEls.forEach(e => chips.appendChild(e));
+
+  const actions = document.createElement('div');
+  actions.className = 'rp-actions';
+  actions.style.marginBottom = '10px';
+  const ok = document.createElement('button');
+  ok.className = 'btn';
+  ok.textContent = 'تأیید';
+  ok.addEventListener('click', () => {
+    const wrong = [], right = [];
+    sel.forEach(i => (st.options[i].ok ? right : wrong).push(i));
+    const total = st.options.filter(o => o.ok).length;
+    if (wrong.length === 0 && right.length === total) {
+      els.forEach((e, i) => { e.classList.remove('selected'); if (st.options[i].ok) e.classList.add('good'); else e.classList.add('locked'); });
+      ok.disabled = true; ok.style.opacity = .4; ok.style.pointerEvents = 'none';
+      onSuccess();
+    } else if (wrong.length) {
+      wrong.forEach(i => { els[i].classList.remove('bad'); void els[i].offsetWidth; els[i].classList.add('bad'); });
+      setFb(fb, 'err', 'اتصال کوتاه شد! ⚡ گزینه‌های قرمز اشتباه‌اند:<br>' + wrong.map(i => '• ' + st.options[i].why).join('<br>'));
+    } else {
+      setFb(fb, 'err', 'درست انتخاب کردی، اما هنوز ' + faNum(total - right.length) + ' عادت درست دیگر را پیدا نکرده‌ای.');
+    }
+  });
+  actions.appendChild(ok);
+  box.append(chips, actions);
+}
+
+// ── step 3: match drug to its purpose ──
+function initMatchTask(st, box, fb, onSuccess) {
+  const cols = document.createElement('div');
+  cols.className = 'rp-cols';
+  const left = document.createElement('div'); left.className = 'rp-col';
+  const right = document.createElement('div'); right.className = 'rp-col';
+  const lt = document.createElement('div'); lt.className = 'rp-col-title'; lt.textContent = 'دارو';
+  const rt = document.createElement('div'); rt.className = 'rp-col-title'; rt.textContent = 'هدف';
+  left.appendChild(lt); right.appendChild(rt);
+  let picked = null, matched = 0;
+
+  st.pairs.forEach(pr => {
+    const b = document.createElement('button');
+    b.className = 'rp-chip';
+    b.textContent = pr.left;
+    b.dataset.id = pr.id;
+    b.addEventListener('click', () => {
+      if (picked) picked.classList.remove('selected');
+      picked = b;
+      b.classList.add('selected');
+      setFb(fb, '', 'حالا هدف مناسب این دارو را انتخاب کن.');
+    });
+    left.appendChild(b);
+  });
+  shuffled(st.pairs, true).forEach(pr => {
+    const b = document.createElement('button');
+    b.className = 'rp-chip';
+    b.textContent = pr.right;
+    b.dataset.id = pr.id;
+    b.addEventListener('click', () => {
+      if (!picked) { setFb(fb, 'err', 'اول یک دارو از ستون سمت راست انتخاب کن.'); return; }
+      const l = picked;
+      if (l.dataset.id === b.dataset.id) {
+        l.classList.remove('selected'); l.classList.add('good'); b.classList.add('good');
+        picked = null; matched++;
+        if (matched === st.pairs.length) onSuccess();
+        else setFb(fb, 'ok', 'درست وصل شد! ✔');
+      } else {
+        [l, b].forEach(e => { e.classList.remove('bad'); void e.offsetWidth; e.classList.add('bad'); });
+        setTimeout(() => [l, b].forEach(e => e.classList.remove('bad')), 500);
+        l.classList.remove('selected'); picked = null;
+        setFb(fb, 'err', 'این دارو برای آن هدف نیست — متن راهنما را دوباره بخوان. ⚡');
+      }
+    });
+    right.appendChild(b);
+  });
+  cols.append(left, right);
+  box.appendChild(cols);
+}
+
+function renderRepairFinal() {
+  repairIdx = REPAIR_STEPS.length;
+  updateRepairLeds();
+  rpStage.innerHTML = `
+    <div class="rp-final">
+      <div class="big">✅</div>
+      <h2>همه‌ی سامانه‌ها آنلاین شدند</h2>
+      <p>سپر روشن است، هوا پاک است و داروخانه‌ی کشتی دوباره کار می‌کند. چیزی که یاد گرفتی: <strong>پیشگیری</strong> (واکسن و بهداشت) بهترین دفاع است، و <strong>دارو</strong> باید برای هدف درست و در زمان درست استفاده شود.</p>
+      <p>چون پیشگیری فشار انتخابی را کم می‌کند، <strong>نوار مقاومت ${faNum(REPAIR_REWARD)}٪ پایین می‌آید</strong> و <strong>${faNum(REPAIR_SCORE)} امتیاز</strong> می‌گیری.</p>
+      <div class="rp-actions"><button class="btn" id="rp-return">بازگشت به نبرد</button></div>
+    </div>`;
+  document.getElementById('rp-return').addEventListener('click', exitShip);
+}
+
+function exitShip() {
+  repairModal.classList.add('hidden');
+  state.inRepair = false;
+  state.ship.broken = false;
+  state.ship.pulse = 1;
+  state.resistance = Math.max(0, state.resistance - REPAIR_REWARD);
+  state.score += REPAIR_SCORE;
+  updateHUD();
+  state.paused = false;
+  state.lastTime = performance.now();
+  showToast('کشتی تعمیر شد! مقاومت ' + faNum(REPAIR_REWARD) + '٪ کاهش یافت و ' + faNum(REPAIR_SCORE) + ' امتیاز گرفتی.', 3500);
+}
+
+document.getElementById('alarm-btn').addEventListener('click', enterShip);
+
 function startGame() {
   state.running = true;
   state.paused = false;
@@ -1006,6 +1981,14 @@ function startGame() {
   state.hand = [...STARTING_HAND];
   state.seenTypes = new Set();
   state.seenCards = new Set();
+  state.bolts = [];
+  state.time = 0;
+  state.ship = { x: W / 2, y: H - 62, angle: 0, recoil: 0, pulse: 0, aimTarget: null, aimTime: 0, aimX: W / 2, broken: false };
+  state.malfunctionDone = false;
+  state.malfunctionPending = false;
+  state.inRepair = false;
+  alarmModal.classList.add('hidden');
+  repairModal.classList.add('hidden');
 
   startOverlay.classList.add('hidden');
   gameoverOverlay.classList.add('hidden');
@@ -1023,10 +2006,14 @@ function endGame(won, message) {
   state.gameOver = true;
 
   if (won) {
-    gameoverTitle.textContent = 'قهرمان مدیریت دارویی';
+    gameoverIcon.textContent = '🎓';
+    gameoverTitle.textContent = 'بازگشت به دنیای واقعی';
+    gameoverStory.innerHTML = 'آخرین موج فروکش می‌کند. اسکنر دوباره روشن می‌شود و پرتوی سبز، دانشمند را در آغوش می‌گیرد. دنیا کوچک‌تر و کوچک‌تر می‌شود... نه — این دانشمند است که <strong>بزرگ می‌شود</strong>، تا سرانجام پشت میز آزمایشگاه، با اندازه‌ی عادی، چشم باز کند. در دفترچه‌اش می‌نویسد: <strong>«داروی درست، در زمان درست، به اندازه‌ی لازم — و هرگز برای ویروس‌ها.»</strong> او دیگر همان دانشمند قبلی نیست؛ حالا چیزی را می‌داند که فقط از درون دنیای میکروب‌ها می‌شود فهمید.';
     gameoverMsg.textContent = 'شما مقاومت را پایین نگه داشتید و از بیمار محافظت کردید. بازی خوبی بود!';
   } else {
-    gameoverTitle.textContent = 'بحران مقاومت';
+    gameoverIcon.textContent = '💀';
+    gameoverTitle.textContent = 'پایان ماجرا';
+    gameoverStory.innerHTML = 'پرتوی سبز هرگز دوباره روشن نشد. در سکوت آزمایشگاه، پتری‌دیش بی‌حرکت روی میز مانده است و دانشمند جوان — که حالا فقط یک نقطه‌ی بی‌جان در دنیای میکروب‌هاست — برای همیشه از دست رفته. صبح، همکارانش فقط یک دفترچه‌ی نیمه‌کاره پیدا می‌کنند. <strong>شاید این بار داروی درست را انتخاب کنی.</strong>';
     gameoverMsg.textContent = message || 'نوار مقاومت به ۱۰۰٪ رسید. استفاده بی‌رویه از آنتی‌بیوتیک‌ها عفونت‌ها را درمان‌ناپذیر کرده است.';
   }
 
@@ -1036,7 +2023,7 @@ function endGame(won, message) {
 // ─────────────────────────────────────────────
 //  EVENT LISTENERS
 // ─────────────────────────────────────────────
-document.getElementById('start-btn').addEventListener('click', startGame);
+document.getElementById('start-btn').addEventListener('click', () => showIntro(startGame));
 document.getElementById('restart-btn').addEventListener('click', startGame);
 document.getElementById('learn-btn').addEventListener('click', openLearnModal);
 document.getElementById('close-modal').addEventListener('click', closeLearnModal);
