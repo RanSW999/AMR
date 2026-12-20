@@ -525,6 +525,9 @@
 
   <!-- CARD HAND -->
   <div id="hand"></div>
+  <div style="display:flex; justify-content:center;">
+    <button class="btn secondary" id="shuffle-btn" style="padding:8px 18px; font-size:.85rem;">🔀 بر زدن کارت‌ها (۵)</button>
+  </div>
 </div>
 
 <!-- LEARN MODAL -->
@@ -1015,6 +1018,36 @@ function renderHand() {
     showToast('کارت جدید: با قطع آنتی‌بیوتیک‌های غیرضروری، نوار مقاومت پایین می‌آید.', 4200);
   }
 }
+
+// ── Card shuffle (max 5 uses per game) ──
+const MAX_SHUFFLES = 5;
+let shufflesLeft = MAX_SHUFFLES;
+const shuffleBtn = document.getElementById('shuffle-btn');
+
+function updateShuffleBtn() {
+  shuffleBtn.textContent = '🔀 بر زدن کارت‌ها (' + faNum(shufflesLeft) + ')';
+  const off = shufflesLeft <= 0;
+  shuffleBtn.disabled = off;
+  shuffleBtn.style.opacity = off ? .4 : 1;
+  shuffleBtn.style.cursor = off ? 'not-allowed' : 'pointer';
+}
+
+function shuffleHand() {
+  if (!state.running || state.gameOver || state.paused) return;
+  if (shufflesLeft <= 0) {
+    showToast('سهمیه‌ی بر زدن کارت‌ها تمام شده است.');
+    return;
+  }
+  shufflesLeft--;
+  const count = state.hand.length;
+  state.hand = [];
+  for (let i = 0; i < count; i++) state.hand.push(drawRandomCard());
+  renderHand();
+  updateShuffleBtn();
+  showToast('کارت‌ها بر زده شدند! ' + faNum(shufflesLeft) + ' بار دیگر می‌توانی بر بزنی.', 2400);
+}
+
+shuffleBtn.addEventListener('click', shuffleHand);
 
 function selectCard(idx) {
   if (!state.running || state.gameOver || state.paused) return;
@@ -1994,6 +2027,8 @@ function startGame() {
   gameoverOverlay.classList.add('hidden');
   lessonModal.classList.add('hidden');
   modal.classList.add('hidden');
+  shufflesLeft = MAX_SHUFFLES;
+  updateShuffleBtn();
   updateHUD();
   renderHand();
 
@@ -2037,6 +2072,7 @@ document.addEventListener('keydown', (e) => {
 // Initial render
 renderHand();
 updateHUD();
+updateShuffleBtn();
 draw();
 </script>
 </body>
